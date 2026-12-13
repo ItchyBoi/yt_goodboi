@@ -1,9 +1,11 @@
-// Comment Helper: submits a comment after 10 s of watching.
+// Comment Helper: submits a comment after 10 s of watching and likes after 5 s.
 (() => {
   const WATCH_SECONDS = 10;
+  const LIKE_SECONDS = 5;
   let currentVideo = null;   // video id we are timing
   let watched = 0;           // seconds actually played for currentVideo
   let done = false;          // already pre-filled for currentVideo
+  let likeDone = false;      // already attempted to like currentVideo
 
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const videoId = () =>
@@ -33,6 +35,19 @@
       await sleep(250);
     }
     return false;
+  }
+
+  async function likeVideo(forVideo) {
+    const like = await waitFor(
+      "ytd-segmented-like-dislike-button-renderer #like-button button, " +
+        "ytd-segmented-like-dislike-button-renderer #like-button",
+      5000
+    );
+    if (videoId() !== forVideo) return;
+    if (!like) throw new Error("Couldn't find the Like button.");
+    const alreadyLiked =
+      like.getAttribute("aria-pressed") === "true" || /unlike/i.test(like.getAttribute("aria-label") || "");
+    if (!alreadyLiked) like.click();
   }
 
   // Next comment from a shuffled order, saved so it doesn't repeat until the list runs out.
@@ -140,6 +155,7 @@
       currentVideo = id;
       watched = 0;
       done = false;
+      likeDone = false;
       document.getElementById("ych-chip")?.remove();
     }
     if (!id || done) return;
@@ -148,6 +164,10 @@
     // Don't count ads.
     if (document.querySelector("#movie_player.ad-showing")) return;
     watched += 1;
+    if (watched >= LIKE_SECONDS && !likeDone) {
+      likeDone = true;
+      if (await enabled()) likeVideo(id).catch((e) => console.warn("[YCH]", e));
+    }
     if (watched >= WATCH_SECONDS) {
       done = true;
       if (await enabled()) prefill(id).catch((e) => console.warn("[YCH]", e));
