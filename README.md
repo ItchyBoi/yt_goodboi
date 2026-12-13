@@ -1,6 +1,6 @@
 # yt_goodboi: YouTube Comment Helper for Brave
 
-A small Brave/Chrome extension that helps you leave supportive comments on the YouTube videos you watch.
+A small Brave/Chrome extension that automatically likes watched YouTube videos and can prefill supportive comments.
 
 - After **10 seconds** of actual playback (ads and pauses don't count), it fills a friendly comment into the video's comment box.
 - Comments come from a built-in list of **3000** English comments, in a shuffled order that doesn't repeat until the whole list has been used.

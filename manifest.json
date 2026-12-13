@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "YouTube Comment Helper",
   "version": "1.2.0",
-  "description": "After 10 seconds of watching, pre-fills a friendly supportive comment. You press Comment yourself.",
+  "description": "Auto-likes videos after 5 seconds; the popup checkbox independently controls comment prefill after 10 seconds.",
   "permissions": ["storage"],
   "content_scripts": [
     {
