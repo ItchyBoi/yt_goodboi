@@ -89,6 +89,20 @@
       b.onclick = fn;
       row.appendChild(b);
     };
+    // Posts only when you press it: clicks YouTube's own Comment button for you.
+    mkBtn("Post", () => {
+      const submit = document.querySelector(
+        "ytd-comments ytd-commentbox #submit-button button, ytd-comments ytd-commentbox #submit-button"
+      );
+      if (!submit || submit.disabled || submit.getAttribute("aria-disabled") === "true") {
+        msg.textContent = "⚠️ Couldn't find the Comment button. Use Go to comment instead.";
+        return;
+      }
+      submit.click();
+      msg.textContent = "✅ Posted: " + msg.textContent.replace(/^💬 Comment ready: /, "");
+      row.remove();
+      setTimeout(() => chip.remove(), 3000);
+    });
     mkBtn("Go to comment", () => {
       box.scrollIntoView({ block: "center" });
       box.focus();
