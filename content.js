@@ -1,5 +1,4 @@
-// Comment Helper: fills in a comment after 10 s of watching.
-// It never clicks the Comment button; you post it yourself.
+// Comment Helper: submits a comment after 10 s of watching.
 (() => {
   const WATCH_SECONDS = 10;
   let currentVideo = null;   // video id we are timing
@@ -18,6 +17,22 @@
       await sleep(250);
     }
     return null;
+  }
+
+  async function submitComment(forVideo) {
+    const selector =
+      "ytd-comments ytd-commentbox #submit-button button, ytd-comments ytd-commentbox #submit-button";
+    const end = Date.now() + 15000;
+    while (Date.now() < end) {
+      if (videoId() !== forVideo) return false;
+      const submit = document.querySelector(selector);
+      if (submit && !submit.disabled && submit.getAttribute("aria-disabled") !== "true") {
+        submit.click();
+        return true;
+      }
+      await sleep(250);
+    }
+    return false;
   }
 
   // Next comment from a shuffled order, saved so it doesn't repeat until the list runs out.
@@ -98,11 +113,12 @@
 
     const text = await nextComment();
     await holdScroll(() => writeInto(box, text));
-    showChip(box, text);
+    const submitted = await submitComment(forVideo);
+    showChip(text, submitted);
   }
 
-  // Small floating note so you know a comment is waiting.
-  function showChip(box, text) {
+  // Show whether YouTube's Comment button was pressed.
+  function showChip(text, submitted) {
     document.getElementById("ych-chip")?.remove();
     const chip = document.createElement("div");
     chip.id = "ych-chip";
@@ -110,45 +126,11 @@
       "position:fixed;right:16px;bottom:16px;z-index:99999;max-width:340px;padding:10px 12px;" +
       "background:#212121;color:#fff;border-radius:10px;font:13px/1.4 Roboto,Arial,sans-serif;" +
       "box-shadow:0 4px 16px rgba(0,0,0,.4)";
-    const msg = document.createElement("div");
-    msg.textContent = "💬 Comment ready: " + text;
-    const row = document.createElement("div");
-    row.style.cssText = "margin-top:8px;display:flex;gap:8px";
-    const mkBtn = (label, fn) => {
-      const b = document.createElement("button");
-      b.textContent = label;
-      b.style.cssText =
-        "cursor:pointer;border:0;border-radius:14px;padding:4px 10px;background:#3ea6ff;color:#0f0f0f;font-weight:600";
-      b.onclick = fn;
-      row.appendChild(b);
-    };
-    // Posts only when you press it: clicks on own Comment button for you.
-    mkBtn("Post", () => {
-      const submit = document.querySelector(
-        "ytd-comments ytd-commentbox #submit-button button, ytd-comments ytd-commentbox #submit-button"
-      );
-      if (!submit || submit.disabled || submit.getAttribute("aria-disabled") === "true") {
-        msg.textContent = "⚠️ Couldn't find the Comment button. Use Go to comment instead.";
-        return;
-      }
-      submit.click();
-      msg.textContent = "✅ Posted: " + msg.textContent.replace(/^💬 Comment ready: /, "");
-      row.remove();
-      setTimeout(() => chip.remove(), 3000);
-    });
-    mkBtn("Go to comment", () => {
-      box.scrollIntoView({ block: "center" });
-      box.focus({ preventScroll: true });
-      chip.remove();
-    });
-    mkBtn("Another one", async () => {
-      const t = await nextComment();
-      await holdScroll(() => writeInto(box, t));
-      msg.textContent = "💬 Comment ready: " + t;
-    });
-    mkBtn("✕", () => chip.remove());
-    chip.append(msg, row);
+    chip.textContent = submitted
+      ? "✅ Comment submitted: " + text
+      : "⚠️ Couldn't submit comment. It remains in the comment box: " + text;
     document.body.appendChild(chip);
+    setTimeout(() => chip.remove(), submitted ? 5000 : 10000);
   }
 
   // Once a second: count real playback time on the current video.
