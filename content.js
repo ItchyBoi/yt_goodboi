@@ -1,4 +1,4 @@
-// YouTube Comment Helper: fills in a comment after 10 s of watching.
+// Comment Helper: fills in a comment after 10 s of watching.
 // It never clicks the Comment button; you post it yourself.
 (() => {
   const WATCH_SECONDS = 10;
@@ -47,13 +47,13 @@
     const x = window.scrollX, y = window.scrollY;
     box.focus({ preventScroll: true });
     document.execCommand("selectAll", false, null);
-    // insertText fires the input events YouTube listens for, so its Comment button turns on.
+    // insertText fires the input events it listens for, so its Comment button turns on.
     document.execCommand("insertText", false, text);
     box.blur(); // so Space, K, F etc. control the video again
     window.scrollTo(x, y);
   }
 
-  // Keep the page where it is while `fn` runs, even if YouTube tries to scroll.
+  // Keep the page where it is while `fn` runs, even if webpage tries to scroll.
   async function holdScroll(fn) {
     const x = window.scrollX, y = window.scrollY;
     const pin = () => window.scrollTo(x, y);
@@ -62,13 +62,13 @@
       return await fn();
     } finally {
       pin();
-      await sleep(300); // catch YouTube's delayed scrolls too
+      await sleep(300); // catch delayed scrolls too
       window.removeEventListener("scroll", pin);
       pin();
     }
   }
 
-  // YouTube only loads comments once they are on screen. Instead of scrolling,
+  // website only loads comments once they are on screen. Instead of scrolling,
   // lay the comment section invisibly over the window until the box is there.
   async function loadCommentBox(comments) {
     const quick = document.querySelector("ytd-comments #simplebox-placeholder");
@@ -122,7 +122,7 @@
       b.onclick = fn;
       row.appendChild(b);
     };
-    // Posts only when you press it: clicks YouTube's own Comment button for you.
+    // Posts only when you press it: clicks on own Comment button for you.
     mkBtn("Post", () => {
       const submit = document.querySelector(
         "ytd-comments ytd-commentbox #submit-button button, ytd-comments ytd-commentbox #submit-button"
