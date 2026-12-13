@@ -42,29 +42,62 @@
     return enabled !== false; // on by default
   }
 
+  // Fill the box without moving the page, then give the keyboard back to the player.
   function writeInto(box, text) {
-    box.focus();
+    const x = window.scrollX, y = window.scrollY;
+    box.focus({ preventScroll: true });
     document.execCommand("selectAll", false, null);
     // insertText fires the input events YouTube listens for, so its Comment button turns on.
     document.execCommand("insertText", false, text);
+    box.blur(); // so Space, K, F etc. control the video again
+    window.scrollTo(x, y);
+  }
+
+  // Keep the page where it is while `fn` runs, even if YouTube tries to scroll.
+  async function holdScroll(fn) {
+    const x = window.scrollX, y = window.scrollY;
+    const pin = () => window.scrollTo(x, y);
+    window.addEventListener("scroll", pin);
+    try {
+      return await fn();
+    } finally {
+      pin();
+      await sleep(300); // catch YouTube's delayed scrolls too
+      window.removeEventListener("scroll", pin);
+      pin();
+    }
+  }
+
+  // YouTube only loads comments once they are on screen. Instead of scrolling,
+  // lay the comment section invisibly over the window until the box is there.
+  async function loadCommentBox(comments) {
+    const quick = document.querySelector("ytd-comments #simplebox-placeholder");
+    if (quick) return quick;
+    const old = comments.getAttribute("style") || "";
+    comments.style.cssText +=
+      ";position:fixed!important;top:0!important;left:0!important;width:100vw!important;" +
+      "opacity:0!important;pointer-events:none!important;z-index:-1!important";
+    try {
+      return await waitFor("ytd-comments #simplebox-placeholder", 15000);
+    } finally {
+      comments.setAttribute("style", old);
+    }
   }
 
   async function prefill(forVideo) {
-    const startY = window.scrollY;
     const comments = await waitFor("ytd-comments#comments");
     if (!comments || videoId() !== forVideo) return;
 
-    // Comments only load once they are scrolled into view, so peek down, then come back.
-    comments.scrollIntoView({ block: "start" });
-    const placeholder = await waitFor("ytd-comments #simplebox-placeholder");
-    if (!placeholder || videoId() !== forVideo) { window.scrollTo(0, startY); return; }
-    placeholder.click();
-    const box = await waitFor("ytd-comments #contenteditable-root[contenteditable]", 5000);
-    if (!box || videoId() !== forVideo) { window.scrollTo(0, startY); return; }
+    const box = await holdScroll(async () => {
+      const placeholder = await loadCommentBox(comments);
+      if (!placeholder || videoId() !== forVideo) return null;
+      placeholder.click();
+      return waitFor("ytd-comments #contenteditable-root[contenteditable]", 5000);
+    });
+    if (!box || videoId() !== forVideo) return;
 
     const text = await nextComment();
-    writeInto(box, text);
-    window.scrollTo(0, startY);
+    await holdScroll(() => writeInto(box, text));
     showChip(box, text);
   }
 
@@ -105,12 +138,12 @@
     });
     mkBtn("Go to comment", () => {
       box.scrollIntoView({ block: "center" });
-      box.focus();
+      box.focus({ preventScroll: true });
       chip.remove();
     });
     mkBtn("Another one", async () => {
       const t = await nextComment();
-      writeInto(box, t);
+      await holdScroll(() => writeInto(box, t));
       msg.textContent = "💬 Comment ready: " + t;
     });
     mkBtn("✕", () => chip.remove());
