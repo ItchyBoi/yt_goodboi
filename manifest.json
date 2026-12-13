@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "YouTube Comment Helper",
+  "version": "1.0.0",
+  "description": "After 10 seconds of watching, pre-fills a friendly supportive comment. You press Comment yourself.",
+  "permissions": ["storage"],
+  "content_scripts": [
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "js": ["comments.js", "content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": { "default_popup": "popup.html", "default_title": "YouTube Comment Helper" }
+}
