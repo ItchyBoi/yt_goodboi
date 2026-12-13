@@ -5,7 +5,8 @@ A small Brave/Chrome extension that helps you leave supportive comments on the Y
 - After **10 seconds** of actual playback (ads and pauses don't count), it fills a friendly comment into the video's comment box.
 - Comments come from a built-in list of **3000** English comments, in a shuffled order that doesn't repeat until the whole list has been used.
 - **It never posts for you.** A small popup in the corner shows the comment. Press **Post** to send it, or use **Go to comment** to jump to the box and edit it first. Use **Another one** to swap in a different comment, or close it to skip that video.
-- Click the extension icon to switch it on or off.
+- The video is automatically liked after **5 seconds** of actual playback; this is independent of the comment-prefill checkbox.
+- Click the extension icon to switch comment prefill on or off.
 
 ## Install in Brave
 

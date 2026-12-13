@@ -166,7 +166,7 @@
     watched += 1;
     if (watched >= LIKE_SECONDS && !likeDone) {
       likeDone = true;
-      if (await enabled()) likeVideo(id).catch((e) => console.warn("[YCH]", e));
+      likeVideo(id).catch((e) => console.warn("[YCH]", e));
     }
     if (watched >= WATCH_SECONDS) {
       done = true;
